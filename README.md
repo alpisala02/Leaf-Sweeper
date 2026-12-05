@@ -1,4 +1,5 @@
 # LeafSweeper
+Made for Cozy Fall Jam 2023 
 
 A cozy 3D first-person leaf-sweeping game built with Unity. Sweep scattered leaves around the yard, gather them into your leaf bag or push them straight into the trash bin, and clear all three levels.
 

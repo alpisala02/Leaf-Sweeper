@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -11,66 +9,188 @@ public class MenuManager : MonoBehaviour
     [SerializeField] Slider musicSlider;
     [SerializeField] Slider sfxSlider;
     [SerializeField] GameObject pauseMenu;
-    bool pauseMenuOpen=false;
     [SerializeField] bool isCredits;
+
+    private bool pauseMenuOpen;
+
     private void Start()
     {
-        if(!isCredits)
-            OpenSettings();
-    }
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        RegisterSliderListeners();
+
+        if (!isCredits)
         {
-            if (pauseMenuOpen)
-            {
-                Cursor.lockState = CursorLockMode.Locked;
-                Cursor.visible = false;
-                GameManager.Instance.Sensitivity = sensSlider.value;
-                GameManager.Instance.SensMultiplier = sensMultiplierSlider.value;
-                pauseMenu.SetActive(false);
-                pauseMenuOpen = false;
-                Time.timeScale = 1;
-            }
-            else
-            {
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
-                sensSlider.value = GameManager.Instance.Sensitivity;
-                sensMultiplierSlider.value = GameManager.Instance.SensMultiplier;
-                musicSlider.value = GameManager.Instance.musicSource.volume;
-                sfxSlider.value = GameManager.Instance.SfxSource.volume;
-                pauseMenu.SetActive(true);
-                pauseMenuOpen = true;
-                Time.timeScale = 0;
-            }
+            OpenSettings();
         }
     }
+
+    private void OnDestroy()
+    {
+        UnregisterSliderListeners();
+    }
+
+    private void Update()
+    {
+        if (isCredits || pauseMenu == null)
+        {
+            return;
+        }
+
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            SetPaused(!pauseMenuOpen);
+        }
+    }
+
     public void Play()
     {
+        ApplySensitivityFromSliders();
+        Time.timeScale = 1f;
         SceneManager.LoadScene(1);
     }
+
     public void OpenSettings()
     {
-        sensSlider.value = GameManager.Instance.Sensitivity;
-        sensMultiplierSlider.value = GameManager.Instance.SensMultiplier;
-        musicSlider.value = GameManager.Instance.musicSource.volume;
-        sfxSlider.value = GameManager.Instance.SfxSource.volume;
+        SyncSlidersFromGameManager();
     }
+
     public void Exit()
     {
         Application.Quit();
     }
+
     public void MusicVolume(float volume)
     {
-        GameManager.Instance.musicSource.volume = volume;
+        if (GameManager.Instance != null && GameManager.Instance.musicSource != null)
+        {
+            GameManager.Instance.musicSource.volume = Mathf.Clamp01(volume);
+        }
     }
+
     public void SfxVolume(float volume)
     {
-        GameManager.Instance.SfxSource.volume = volume;
+        if (GameManager.Instance != null && GameManager.Instance.SfxSource != null)
+        {
+            GameManager.Instance.SfxSource.volume = Mathf.Clamp01(volume);
+        }
     }
+
     public void RestartLevel()
     {
+        ApplySensitivityFromSliders();
+        Time.timeScale = 1f;
+        pauseMenuOpen = false;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    private void SetPaused(bool paused)
+    {
+        pauseMenuOpen = paused;
+
+        if (paused)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            SyncSlidersFromGameManager();
+            pauseMenu.SetActive(true);
+            Time.timeScale = 0f;
+        }
+        else
+        {
+            ApplySensitivityFromSliders();
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            pauseMenu.SetActive(false);
+            Time.timeScale = 1f;
+        }
+    }
+
+    private void SyncSlidersFromGameManager()
+    {
+        GameManager gm = GameManager.Instance;
+        if (gm == null)
+        {
+            return;
+        }
+
+        if (sensSlider != null)
+        {
+            sensSlider.SetValueWithoutNotify(gm.Sensitivity);
+        }
+
+        if (sensMultiplierSlider != null)
+        {
+            sensMultiplierSlider.SetValueWithoutNotify(gm.SensMultiplier);
+        }
+
+        if (musicSlider != null && gm.musicSource != null)
+        {
+            musicSlider.SetValueWithoutNotify(gm.musicSource.volume);
+        }
+
+        if (sfxSlider != null && gm.SfxSource != null)
+        {
+            sfxSlider.SetValueWithoutNotify(gm.SfxSource.volume);
+        }
+    }
+
+    private void ApplySensitivityFromSliders()
+    {
+        GameManager gm = GameManager.Instance;
+        if (gm == null)
+        {
+            return;
+        }
+
+        if (sensSlider != null)
+        {
+            gm.Sensitivity = sensSlider.value;
+        }
+
+        if (sensMultiplierSlider != null)
+        {
+            gm.SensMultiplier = sensMultiplierSlider.value;
+        }
+    }
+
+    private void OnSensitivityChanged(float value)
+    {
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.Sensitivity = value;
+        }
+    }
+
+    private void OnSensMultiplierChanged(float value)
+    {
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.SensMultiplier = value;
+        }
+    }
+
+    private void RegisterSliderListeners()
+    {
+        if (sensSlider != null)
+        {
+            sensSlider.onValueChanged.AddListener(OnSensitivityChanged);
+        }
+
+        if (sensMultiplierSlider != null)
+        {
+            sensMultiplierSlider.onValueChanged.AddListener(OnSensMultiplierChanged);
+        }
+    }
+
+    private void UnregisterSliderListeners()
+    {
+        if (sensSlider != null)
+        {
+            sensSlider.onValueChanged.RemoveListener(OnSensitivityChanged);
+        }
+
+        if (sensMultiplierSlider != null)
+        {
+            sensMultiplierSlider.onValueChanged.RemoveListener(OnSensMultiplierChanged);
+        }
     }
 }

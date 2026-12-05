@@ -1,37 +1,70 @@
-using System.Collections;
-using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class Bag : MonoBehaviour
 {
     [SerializeField] Slider slider;
+
     public int maxLeaves;
     public int currentLeaves;
-    Camera cam;
-    void Start()
+
+    private Camera mainCam;
+
+    private void Start()
     {
-        slider.maxValue = maxLeaves;
-        cam = Camera.main;
-    }
-    void Update()
-    {
-        slider.transform.rotation = Quaternion.LookRotation(transform.position-cam.transform.position);
-    }
-    void OnTriggerStay(Collider other)
-    {
-        if (other.CompareTag("Leaf") && currentLeaves<maxLeaves)
+        mainCam = Camera.main;
+
+        if (slider != null)
         {
-            GameManager.Instance.PlayBagSfx();
-            currentLeaves++;
+            slider.maxValue = maxLeaves;
             slider.value = currentLeaves;
-            Destroy(other.gameObject);
         }
     }
+
+    private void LateUpdate()
+    {
+        if (slider == null)
+        {
+            return;
+        }
+
+        if (mainCam == null)
+        {
+            mainCam = Camera.main;
+            if (mainCam == null)
+            {
+                return;
+            }
+        }
+
+        Vector3 lookDirection = transform.position - mainCam.transform.position;
+        if (lookDirection.sqrMagnitude > 0.0001f)
+        {
+            slider.transform.rotation = Quaternion.LookRotation(lookDirection);
+        }
+    }
+
+    private void OnTriggerStay(Collider other)
+    {
+        if (currentLeaves >= maxLeaves || !other.gameObject.activeSelf || !other.CompareTag("Leaf"))
+        {
+            return;
+        }
+
+        // Deactivate immediately so the same leaf cannot be collected twice before end-of-frame Destroy.
+        other.gameObject.SetActive(false);
+        Destroy(other.gameObject);
+
+        GameManager.Instance?.PlayBagSfx();
+        UpdateCurrentLeaves(currentLeaves + 1);
+    }
+
     public void UpdateCurrentLeaves(int leafNum)
     {
-        currentLeaves= leafNum;
-        slider.value = currentLeaves;
+        currentLeaves = Mathf.Clamp(leafNum, 0, maxLeaves);
+        if (slider != null)
+        {
+            slider.value = currentLeaves;
+        }
     }
 }

@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class AnimationEvents : MonoBehaviour
@@ -8,19 +6,29 @@ public class AnimationEvents : MonoBehaviour
 
     public void SwipeStart()
     {
-        swipeHitBox.SetActive(true);
-        GameManager.Instance.PlaySwipeSfx();
+        if (swipeHitBox != null)
+        {
+            swipeHitBox.SetActive(true);
+        }
+
+        GameManager.Instance?.PlaySwipeSfx();
     }
+
     public void SwipeEnd()
     {
-        swipeHitBox.SetActive(false);
+        if (swipeHitBox != null)
+        {
+            swipeHitBox.SetActive(false);
+        }
     }
+
     public void PlayStepSound()
     {
-        GameManager.Instance.PlayStepSfx();
+        GameManager.Instance?.PlayStepSfx();
     }
+
     public void PlaySwipeSound()
     {
-        GameManager.Instance.PlaySwipeSfx();
+        GameManager.Instance?.PlaySwipeSfx();
     }
 }

@@ -1,17 +1,22 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Swiper : MonoBehaviour
 {
     [SerializeField] Transform head;
+
     public int Force;
-    void OnTriggerEnter(Collider other)
+
+    private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Leaf"))
+        if (!other.CompareTag("Leaf") || head == null)
         {
-            GameManager.Instance.PlayLeafSfx();
-            other.gameObject.GetComponent<Rigidbody>().AddForce((head.transform.forward) * Force, ForceMode.Impulse);
+            return;
+        }
+
+        if (other.TryGetComponent(out Rigidbody leafRb))
+        {
+            GameManager.Instance?.PlayLeafSfx();
+            leafRb.AddForce(head.forward * Force, ForceMode.Impulse);
         }
     }
 }

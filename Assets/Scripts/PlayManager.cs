@@ -1,57 +1,104 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Xml.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class PlayManager : MonoBehaviour
 {
-    public int MaxLeafNumber;
-    public int currentLeafNumber=0;
-    public float LeafSpreadAmount=0;
-    public GameObject LeafPrefab;
-    public static PlayManager Instance=null;
+    public static PlayManager Instance { get; private set; }
 
-    //UI
+    public int MaxLeafNumber;
+    public int currentLeafNumber = 0;
+    public float LeafSpreadAmount = 0;
+    public GameObject LeafPrefab;
+
+    // UI
     [SerializeField] TMP_Text currentText;
     [SerializeField] TMP_Text maxText;
     [SerializeField] GameObject winPanel;
+
+    public bool HasWon => currentLeafNumber >= MaxLeafNumber;
+
     private void Awake()
     {
-        if (Instance != null)
-            Destroy(this);
-        else
+        if (Instance != null && Instance != this)
         {
-            Instance = this;
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+
+        if (maxText != null)
+        {
             maxText.text = MaxLeafNumber.ToString();
-            currentText.text = currentLeafNumber.ToString();
-            SpawnLeafs();
         }
-    }
-    void SpawnLeafs()
-    {
-        for (int i = 0; i < MaxLeafNumber; i++)
+
+        if (currentText != null)
         {
-            var randomYRotation = Random.Range(0, 359);
-            Vector3 randomSpawnPosition = new Vector3(transform.position.x+Random.Range(-LeafSpreadAmount, LeafSpreadAmount), transform.position.y, transform.position.z+Random.Range(-LeafSpreadAmount, LeafSpreadAmount));
-            Instantiate(LeafPrefab, randomSpawnPosition, Quaternion.Euler(0, randomYRotation, 0));
+            currentText.text = currentLeafNumber.ToString();
+        }
+
+        SpawnLeaves();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
         }
     }
+
+    private void Update()
+    {
+        if (HasWon && Time.timeScale > 0f && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)))
+        {
+            int nextBuildIndex = SceneManager.GetActiveScene().buildIndex + 1;
+            if (nextBuildIndex >= SceneManager.sceneCountInBuildSettings)
+            {
+                nextBuildIndex = 0;
+            }
+
+            SceneManager.LoadScene(nextBuildIndex);
+        }
+    }
+
     public void IncreaseLeaf(int numOfLeaves)
     {
-        currentLeafNumber+= numOfLeaves;
-        currentText.text = currentLeafNumber.ToString();
-        if(currentLeafNumber >= MaxLeafNumber)
+        if (numOfLeaves <= 0)
+        {
+            return;
+        }
+
+        currentLeafNumber += numOfLeaves;
+
+        if (currentText != null)
+        {
+            currentText.text = currentLeafNumber.ToString();
+        }
+
+        if (HasWon && winPanel != null && !winPanel.activeSelf)
         {
             winPanel.SetActive(true);
         }
     }
-    private void Update()
+
+    private void SpawnLeaves()
     {
-        if(currentLeafNumber >= MaxLeafNumber && Input.GetKeyDown(KeyCode.Return))
+        if (LeafPrefab == null)
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
+            return;
+        }
+
+        Vector3 origin = transform.position;
+        for (int i = 0; i < MaxLeafNumber; i++)
+        {
+            float randomYRotation = Random.Range(0f, 360f);
+            Vector3 randomSpawnPosition = new Vector3(
+                origin.x + Random.Range(-LeafSpreadAmount, LeafSpreadAmount),
+                origin.y,
+                origin.z + Random.Range(-LeafSpreadAmount, LeafSpreadAmount));
+            Instantiate(LeafPrefab, randomSpawnPosition, Quaternion.Euler(0f, randomYRotation, 0f));
         }
     }
 }

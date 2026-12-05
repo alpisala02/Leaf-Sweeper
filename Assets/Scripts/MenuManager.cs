@@ -30,7 +30,7 @@ public class MenuManager : MonoBehaviour
 
     private void Update()
     {
-        if (isCredits || pauseMenu == null)
+        if (isCredits || pauseMenu == null || TutorialPopup.IsAnyOpen)
         {
             return;
         }

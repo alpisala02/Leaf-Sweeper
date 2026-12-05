@@ -57,8 +57,11 @@ public class PlayerHand : MonoBehaviour
             GameManager.Instance.StartAmbient();
         }
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (!TutorialPopup.IsAnyOpen)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
 
         Vector3 initialEuler = transform.localEulerAngles;
         desiredX = initialEuler.y;

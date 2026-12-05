@@ -8,7 +8,7 @@ public class GameManager : MonoBehaviour
 
     public static GameManager Instance { get; private set; }
 
-    public float Sensitivity = 12f;
+    public float Sensitivity = 15f;
     public float SensMultiplier = 2f;
 
     // Sounds

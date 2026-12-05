@@ -1,16 +1,14 @@
 # LeafSweeper
 
-A cozy 3D first-person leaf-sweeping game built with Unity and the Universal Render Pipeline (URP). Sweep scattered leaves around the yard, gather them into your leaf bag or push them straight into the trash bin, and clear all three levels.
+A cozy 3D first-person leaf-sweeping game built with Unity. Sweep scattered leaves around the yard, gather them into your leaf bag or push them straight into the trash bin, and clear all three levels.
 
 ## Features
 
-- **First-Person Leaf Sweeping**: Physics-driven leaf scattering using an animated rake (`SwipeHit`) and directional impulse hitbox (`Swiper`).
-- **Carryable Leaf Bag**: Gather leaves into a bag with a world-space capacity gauge (`Bag`), carry it around the yard, drop it on the ground, or empty it into the trash bin (`Trash`).
+- **First-Person Leaf Sweeping**: Physics-driven leaf scattering using an animated rake.
 - **Three Progressive Levels**:
   - **Level 1**: 15 leaves
   - **Level 2**: 50 leaves
   - **Level 3**: 150 leaves
-- **Audio & Settings**: Background music, ambient nature audio, randomized leaf rustle and footstep SFX (`GameManager`), and configurable mouse sensitivity, sensitivity multiplier, music volume, and SFX volume in both the Main Menu and Pause Menu (`MenuManager`).
 
 ## Controls
 
@@ -26,7 +24,6 @@ A cozy 3D first-person leaf-sweeping game built with Unity and the Universal Ren
 ## Requirements
 
 - **Unity Editor**: `6000.3.26f1` (Unity 6)
-- **Render Pipeline**: Universal Render Pipeline (`com.unity.render-pipelines.universal` `17.3.0`)
 
 ## Installation & Running
 
